@@ -1,0 +1,19 @@
+package io.intellij.kt.netty.tcpfrp.client
+
+import io.intellij.kt.netty.tcpfrp.SysConfig.Companion.CONFIG_PATH_PROPERTY
+import io.intellij.kt.netty.tcpfrp.config.ClientConfig.Companion.loadConfig
+
+/**
+ * FrpClientMain
+ *
+ * @author dev@intellij.io
+ */
+object FrpClientMain {
+
+  @JvmStatic
+  fun main(args: Array<String>) {
+    loadConfig(System.getProperty(CONFIG_PATH_PROPERTY, "frpc.json"))
+      .then(FrpClient::start)
+  }
+
+}

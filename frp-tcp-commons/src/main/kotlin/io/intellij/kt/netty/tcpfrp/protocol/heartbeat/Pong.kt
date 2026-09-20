@@ -1,0 +1,20 @@
+package io.intellij.kt.netty.tcpfrp.protocol.heartbeat
+
+import io.intellij.kt.netty.tcpfrp.protocol.FrpBasicMsg
+import java.util.Date
+
+/**
+ * Pong
+ *
+ * @author dev@intellij.io
+ */
+data class Pong(
+  val time: Date,
+  val name: String,
+) {
+  companion object {
+    fun build(name: String): FrpBasicMsg {
+      return FrpBasicMsg.buildPong(Pong(Date(), name))
+    }
+  }
+}
