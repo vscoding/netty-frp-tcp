@@ -20,7 +20,7 @@ kotlin {
 }
 
 dependencies {
-  api(project(":frp-tcp-commons"))
+  api(project(":netty-frp-tcp-commons"))
 
   testImplementation(libs.junit.jupiter.api)
   testRuntimeOnly(libs.junit.jupiter.engine)

@@ -67,7 +67,7 @@ enum class FrpMsgType(val type: Int, val desc: String) {
   PONG(8, "pong");
 
   companion object {
-    fun getByType(type: Int): FrpMsgType? {
+    fun getTypeFromInt(type: Int): FrpMsgType? {
       for (msgType in entries) {
         if (msgType.type == type) {
           return msgType

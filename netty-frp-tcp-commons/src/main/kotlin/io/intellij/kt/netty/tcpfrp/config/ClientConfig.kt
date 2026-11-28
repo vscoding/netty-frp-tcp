@@ -3,9 +3,8 @@ package io.intellij.kt.netty.tcpfrp.config
 import com.alibaba.fastjson2.JSONArray
 import com.alibaba.fastjson2.JSONPath
 import io.intellij.kt.netty.tcpfrp.getLogger
-import io.intellij.kt.netty.tcpfrp.SysConfig
-import io.intellij.kt.netty.tcpfrp.protocol.TlsContexts
 import io.intellij.kt.netty.tcpfrp.protocol.client.ListeningConfig
+import io.intellij.kt.netty.tcpfrp.tls.TlsContexts
 import io.netty.handler.ssl.SslContext
 import org.apache.commons.io.IOUtils
 import java.io.InputStream
@@ -22,9 +21,12 @@ data class ClientConfig(
   val serverPort: Int = 0,
   val authToken: String = "",
   val listeningConfigMap: Map<String, ListeningConfig> = emptyMap(),
-  val enableSSL: Boolean = false,
   val sslContext: SslContext? = null,
 ) {
+
+  val enableSSL: Boolean
+    get() = sslContext != null
+
   companion object {
     private val log = getLogger(ClientConfig::class.java)
     private val INVALID_CONFIG: ClientConfig = ClientConfig(false)
@@ -65,14 +67,15 @@ data class ClientConfig(
             map[name] = ListeningConfig(name, localIp, localPort, remotePort)
           }
 
+          val sslContext = if (TlsContexts.hasClientCerts()) TlsContexts.buildClient() else null
+
           return ClientConfig(
             valid = true,
             serverHost = evalServerHost,
             serverPort = evalServerPort,
             authToken = evalAuthToken,
             listeningConfigMap = map,
-            enableSSL = SysConfig.get().enableSsl,
-            sslContext = TlsContexts.buildClient(),
+            sslContext = sslContext,
           )
         }
       } catch (e: Exception) {
@@ -93,7 +96,6 @@ data class ClientConfig(
       val clientConfig: ClientConfig = init(ClientConfig::class.java.classLoader.getResourceAsStream(path))
       if (clientConfig.valid) {
         log.info("client config|{}", clientConfig)
-        SysConfig.get().logDetails()
       }
       return clientConfig
     }
@@ -106,7 +108,7 @@ data class ClientConfig(
   }
 
   override fun toString(): String {
-    return "ClientConfig(valid=$valid, serverHost='$serverHost', serverPort=$serverPort, authToken='$authToken', listeningConfigMap=$listeningConfigMap)"
+    return "ClientConfig(valid=$valid, serverHost='$serverHost', serverPort=$serverPort, authToken='$authToken', listeningConfigMap=$listeningConfigMap, enableSSL=$enableSSL)"
   }
 
 }

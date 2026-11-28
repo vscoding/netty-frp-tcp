@@ -39,7 +39,7 @@ class FrpDecoder(
     while (true) {
       when (state()) {
         READ_TYPE -> {
-          val t = FrpMsgType.getByType(inByteBuf.readByte().toInt())
+          val t = FrpMsgType.getTypeFromInt(inByteBuf.readByte().toInt())
             ?: throw IllegalStateException("无效的消息类型")
           type = t
           if (t == FrpMsgType.DATA_PACKET) {

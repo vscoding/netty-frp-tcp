@@ -1,6 +1,6 @@
 package io.intellij.kt.netty.tcpfrp.server
 
-import io.intellij.kt.netty.tcpfrp.SysConfig.Companion.CONFIG_PATH_PROPERTY
+import io.intellij.kt.netty.tcpfrp.SysConfig
 import io.intellij.kt.netty.tcpfrp.config.ServerConfig.Companion.loadConfig
 
 /**
@@ -12,7 +12,7 @@ object FrpServerMain {
 
   @JvmStatic
   fun main(args: Array<String>) {
-    loadConfig(System.getProperty(CONFIG_PATH_PROPERTY, "frps.json"))
+    loadConfig(SysConfig.configPath("frps.json"))
       .then(FrpServer::start)
   }
 

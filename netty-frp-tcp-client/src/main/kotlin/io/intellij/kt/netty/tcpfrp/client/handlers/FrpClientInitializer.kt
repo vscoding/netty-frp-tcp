@@ -15,9 +15,9 @@ class FrpClientInitializer(private val clientConfig: ClientConfig) : FrpChannelI
 
   override fun initChannel0(ch: SocketChannel) {
     val p = ch.pipeline()
-    if (clientConfig.enableSSL) {
+    clientConfig.sslContext?.let {
       p.addLast(
-        clientConfig.sslContext!!.newHandler(
+        it.newHandler(
           ch.alloc(),
           clientConfig.serverHost,
           clientConfig.serverPort,

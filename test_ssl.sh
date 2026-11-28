@@ -1,20 +1,24 @@
 #!/bin/bash
-# shellcheck disable=SC2164 disable=SC1090
-SHELL_FOLDER=$(cd "$(dirname "$0")" && pwd)
-cd "$SHELL_FOLDER"
 
-resource_dir="frp-tcp-commons/src/main/resources"
-
-ca_file="ssl/ca.crt"
-
-if [ ! -f $resource_dir/$ca_file ]; then
-  echo "ca file not found: $resource_dir/$ca_file"
+if ! command -v openssl >/dev/null 2>&1; then
+  printf 'openssl is required\n' >&2
   exit 1
 fi
 
-openssl s_client -connect localhost:7000 -showcerts \
-  -CAfile $resource_dir/ssl/ca.crt \
-  -cert $resource_dir/ssl/client/client.crt \
-  -key $resource_dir/ssl/client/client.key
+script_dir=$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd) || exit 1
+ssl_dir="$script_dir/netty-frp-tcp-commons/src/main/resources/ssl"
+ca_file="$ssl_dir/ca.crt"
+client_cert="$ssl_dir/client/client.crt"
+client_key="$ssl_dir/client/client.key"
 
-# ctrl + c close
+for file in "$ca_file" "$client_cert" "$client_key"; do
+  if [[ ! -f "$file" || ! -r "$file" ]]; then
+    printf 'SSL file is not readable: %s\n' "$file" >&2
+    exit 1
+  fi
+done
+
+exec openssl s_client -connect localhost:7000 -showcerts -verify_return_error \
+  -CAfile "$ca_file" \
+  -cert "$client_cert" \
+  -key "$client_key"

@@ -27,7 +27,7 @@ data class FrpBasicMsg(
   }
 
   companion object {
-    fun build(msgType: FrpMsgType, msgBody: Any): FrpBasicMsg {
+    private fun build(msgType: FrpMsgType, msgBody: Any): FrpBasicMsg {
       return FrpBasicMsg(msgType, msgBody)
     }
 

@@ -2,8 +2,7 @@ package io.intellij.kt.netty.tcpfrp.config
 
 import com.alibaba.fastjson2.JSONPath
 import io.intellij.kt.netty.tcpfrp.getLogger
-import io.intellij.kt.netty.tcpfrp.SysConfig
-import io.intellij.kt.netty.tcpfrp.protocol.TlsContexts
+import io.intellij.kt.netty.tcpfrp.tls.TlsContexts
 import io.netty.handler.ssl.SslContext
 import org.apache.commons.io.IOUtils
 import java.io.InputStream
@@ -19,9 +18,11 @@ data class ServerConfig(
   val host: String = "",
   val port: Int = 0,
   val authToken: String = "",
-  val enableSSL: Boolean = false,
   val sslContext: SslContext? = null,
 ) {
+
+  val enableSSL: Boolean
+    get() = sslContext != null
 
   companion object {
     private val log = getLogger(ServerConfig::class.java)
@@ -44,9 +45,14 @@ data class ServerConfig(
           return INVALID_CONFIG
         }
 
+        val sslContext = if (TlsContexts.hasServerCerts()) TlsContexts.buildServer() else null
+
         return ServerConfig(
-          true, host, port, authToken,
-          SysConfig.get().enableSsl, TlsContexts.buildServer(),
+          valid = true,
+          host = host,
+          port = port,
+          authToken = authToken,
+          sslContext = sslContext,
         )
 
       } catch (e: Exception) {
@@ -66,8 +72,7 @@ data class ServerConfig(
     fun loadConfig(path: String): ServerConfig {
       val serverConfig = init(ServerConfig::class.java.classLoader.getResourceAsStream(path))
       if (serverConfig.valid) {
-        log.info("server config|{}", serverConfig)
-        SysConfig.get().logDetails()
+        log.info("server config|{}|enableSSL={}", serverConfig, serverConfig.enableSSL)
       }
       return serverConfig
     }

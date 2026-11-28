@@ -19,10 +19,8 @@ class FrpServerInitializer(
   override fun initChannel0(ch: SocketChannel) {
     val pipeline = ch.pipeline()
 
-    if (config.enableSSL) {
-      pipeline.addLast(
-        config.sslContext!!.newHandler(ch.alloc()),
-      )
+    config.sslContext?.let {
+      pipeline.addLast(it.newHandler(ch.alloc()))
     }
 
     pipeline.addLast(FrpCodec.serverDecoder())
